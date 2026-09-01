@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Para Ti · 3 Meses Juntos</title>
+    <title>Para Ti · 4 Meses Juntos</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -375,6 +375,65 @@
                 radial-gradient(circle at 80% 70%, rgba(255, 180, 130, 0.15) 0%, transparent 40%);
         }
 
+        .music-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 40;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: linear-gradient(135deg, var(--coral) 0%, var(--coral-deep) 100%);
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px -10px rgba(196, 90, 63, 0.6);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .music-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 40px -10px rgba(196, 90, 63, 0.7);
+        }
+
+        .music-btn.playing {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .teamo-btn {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 24px;
+            border-radius: 100px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            background: linear-gradient(135deg, var(--coral) 0%, var(--coral-deep) 100%);
+            color: white;
+            box-shadow: 0 10px 30px -10px rgba(196, 90, 63, 0.6);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .teamo-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px -10px rgba(196, 90, 63, 0.7);
+        }
+
+        .teamo-btn .fa-heart {
+            color: var(--peach);
+        }
+
         ::-webkit-scrollbar {
             width: 10px;
         }
@@ -407,6 +466,18 @@
 <body class="relative">
 
     <canvas id="hearts-canvas"></canvas>
+
+    <!-- Música: coloca tu canción en la carpeta "audio" como "cancion.mp3" o cambia el src -->
+    <audio id="cancion" src="audio/cancion.mp3" loop preload="auto"></audio>
+
+    <button id="te-amo-btn" class="teamo-btn" aria-label="Te amo">
+        <i class="fas fa-heart"></i>
+        <span>Te amo</span>
+    </button>
+
+    <button id="music-toggle" class="music-btn" aria-label="Reproducir canción">
+        <i class="fas fa-music"></i>
+    </button>
 
     <nav class="relative z-10 px-6 md:px-12 py-6 flex justify-between items-center">
         <div class="font-display italic text-xl text-[var(--coral-deep)]">M &amp; F</div>
@@ -495,6 +566,34 @@
             <p class="reveal text-center mt-12 font-display italic text-xl text-[var(--coral-deep)]">
                 "Y que sigan siendo muchos, muchos más."
             </p>
+        </div>
+    </section>
+
+    <!-- 4 MESES -->
+    <section id="cuatro-meses" class="relative py-24 px-6">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-12">
+                <div class="reveal divider mb-6"></div>
+                <p class="reveal text-xs tracking-[0.3em] uppercase text-[var(--coral)] mb-4">Nuestro cuarto mes</p>
+                <h2 class="reveal font-display text-5xl md:text-6xl italic text-[var(--text)] mb-6">Cuatro meses de ti</h2>
+            </div>
+
+            <div class="reveal text-center mb-12">
+                <span class="counter-number text-8xl md:text-9xl">4</span>
+                <span class="font-display italic text-2xl md:text-3xl text-[var(--text-soft)]"> meses juntos</span>
+            </div>
+
+            <div class="reveal max-w-2xl mx-auto text-center space-y-5 text-[var(--text-soft)] leading-relaxed text-lg">
+                <p>Cuatro meses contigo se sienten como un parpadeo y, a la vez, como si te hubiera conocido de toda la
+                    vida. Eso es lo que hace el amor: el tiempo deja de medirse en días y empieza a medirse en recuerdos,
+                    en risas, en todo lo que eres tú.</p>
+                <p>Este mes no es solo un número. Es la prueba de que lo nuestro es real, de que cada día elijo volver a
+                    elegirte, y de que no hay un solo amanecer en el que no agradezca que seas tú.</p>
+                <p>Felices cuatro meses, mi amor. Que sigan siendo miles, y que yo siempre tenga la suerte de contarlos a
+                    tu lado.</p>
+            </div>
+
+            <p class="reveal text-center mt-10 font-display italic text-2xl text-[var(--coral-deep)]">Te amo.</p>
         </div>
     </section>
 
@@ -732,22 +831,60 @@
 
         for (let i = 0; i < HEART_COUNT; i++) hearts.push(new Heart());
 
+        const burstHearts = [];
+
+        function teAmo() {
+            const count = 40;
+            for (let i = 0; i < count; i++) {
+                const h = new Heart();
+                h.y = H + 20 + Math.random() * 80;
+                h.x = Math.random() * W;
+                h.speed = 2 + Math.random() * 3;
+                h.size = 12 + Math.random() * 18;
+                h.opacity = 0.7 + Math.random() * 0.3;
+                burstHearts.push(h);
+            }
+        }
+
         function animate() {
             ctx.clearRect(0, 0, W, H);
             hearts.forEach(h => {
                 h.update();
                 h.draw();
             });
+            for (let i = burstHearts.length - 1; i >= 0; i--) {
+                const h = burstHearts[i];
+                h.update();
+                h.draw();
+                if (h.y < -40) burstHearts.splice(i, 1);
+            }
             requestAnimationFrame(animate);
         }
         animate();
 
+        document.getElementById('te-amo-btn').addEventListener('click', teAmo);
+
+        // === Botón de música ===
+        const musicBtn = document.getElementById('music-toggle');
+        const audio = document.getElementById('cancion');
+        let playing = false;
+        musicBtn.addEventListener('click', () => {
+            if (playing) {
+                audio.pause();
+                musicBtn.classList.remove('playing');
+                musicBtn.innerHTML = '<i class="fas fa-music"></i>';
+                playing = false;
+            } else {
+                audio.play().catch(err => console.warn('No se pudo reproducir la canción:', err));
+                musicBtn.classList.add('playing');
+                musicBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                playing = true;
+            }
+        });
+
         // === Contador de tiempo juntos ===
-        // Calcula la fecha de inicio como 3 meses atrás para que hoy marque exactamente los 3 meses.
-        // Si quieres una fecha fija, reemplaza esta línea por:
-        // const startDate = new Date('2025-06-15T00:00:00');
-        const startDate = new Date();
-        startDate.setMonth(startDate.getMonth() - 3);
+        // Fecha de inicio de nuestra relación (cumplimos el 1 de cada mes).
+        const startDate = new Date('2026-05-01T00:00:00');
 
         function updateCounter() {
             const now = new Date();
